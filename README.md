@@ -1,8 +1,8 @@
 # chart-style
 
-一个给 AI 编程助手（Claude Code、Codex、pi 等支持 `SKILL.md` 的工具）用的作图技能：让生成的每张图只看图就能读出结论和带数字的发现。
+一个给 AI 编程助手（Claude Code、Codex、pi 等支持 `SKILL.md` 的工具）用的作图技能，按 think-cell 咨询图表的写法出图：顶部一句结论标题，柱类不画数值轴、每个值直接标出，用合计、差值箭头、年均增长箭头标注。
 
-- `SKILL.md`：硬规定（配色、字体、阿拉伯数字、直标、来源行）、方法（先写一句话结论、讲故事、标注、实测与推测）、自检。
+- `SKILL.md`：硬规定（版面四段、字体、千分位、配色、预测斜线）、方法（先写结论标题再选图形、固定标注、数要对得上）、自检。
 - `references/`：4 个范例，纯 SVG/CSS，无依赖，可直接照抄结构。数据均为虚构。
 - `tools/gen_examples.py`：重新生成范例：`python3 tools/gen_examples.py references`。
 
@@ -16,11 +16,11 @@ git clone https://github.com/sunflowerday/chart-style-skill ~/.claude/skills/cha
 
 ## 范例
 
-| 走势 | 关系 |
+| 堆叠柱 | 利润桥 |
 |---|---|
-| ![走势](previews/trend.png) | ![关系](previews/relation.png) |
-| **拆分** | **图加对齐表** |
-| ![拆分](previews/waterfall.png) | ![图加对齐表](previews/chart-table.png) |
+| ![堆叠柱](previews/stacked-column.png) | ![利润桥](previews/waterfall.png) |
+| **Mekko** | **排序横条** |
+| ![Mekko](previews/mekko.png) | ![排序横条](previews/bar.png) |
 
 ## 许可
 
