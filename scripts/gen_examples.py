@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import math
 from pathlib import Path
+import shutil
 import sys
 
 ACC = "#C37648"
@@ -868,11 +869,90 @@ def gen_relation() -> str:
     )
 
 
+def gen_cutaway() -> str:
+    """Physical cutaway: text-free transparent RGBA cutout + SVG hairline leader callouts in open margins."""
+    W, H = 748, 276
+    iw, ih = 328, 232
+    ix, iy = (W - iw) / 2 - 12, 18
+
+    def leader(pts_str: str, stroke: str, width: float) -> None:
+        g.append(
+            f'<polyline fill="none" stroke="{PANEL}" stroke-width="{width + 1.6:.2f}" '
+            f'stroke-opacity="0.78" points="{pts_str}"/>'
+        )
+        g.append(f'<polyline fill="none" stroke="{stroke}" stroke-width="{width:.2f}" points="{pts_str}"/>')
+
+    def dot(px: float, py: float, col: str, r: float = 3.2) -> None:
+        g.append(
+            f'<circle cx="{px:.1f}" cy="{py:.1f}" r="{r}" '
+            f'fill="{col}" stroke="{PANEL}" stroke-width="1.3"/>'
+        )
+
+    def callout(
+        u: float,
+        v: float,
+        elbow_x: float,
+        ly: float,
+        end_x: float,
+        col: str,
+        head: str,
+        sub: str,
+        focal: bool = False,
+        extra_uv: tuple[float, float] | None = None,
+    ) -> None:
+        px, py = ix + u * iw, iy + v * ih
+        side = 1 if end_x > px else -1
+        anchor = "start" if side > 0 else "end"
+        tx = end_x + 6 * side
+        lc = ACC if focal else "#666"
+        lw = 1.35 if focal else 1.1
+        leader(f"{px:.1f},{py:.1f} {elbow_x:.1f},{ly:.1f} {end_x:.1f},{ly:.1f}", lc, lw)
+        if extra_uv is not None:
+            ex, ey = ix + extra_uv[0] * iw, iy + extra_uv[1] * ih
+            leader(f"{ex:.1f},{ey:.1f} {elbow_x:.1f},{ly:.1f}", lc, lw)
+            dot(ex, ey, col)
+        dot(px, py, col, 3.6 if focal else 3.2)
+        g.append(T(tx, ly - 2, head, 12.2 if focal else 11.8, col, anchor, True))
+        g.append(T(tx, ly + 14, sub, 11, "#666", anchor))
+
+    g: list[str] = [
+        f'<image href="assets/cutaway-cutout.png" x="{ix:.1f}" y="{iy:.1f}" width="{iw}" height="{ih}"/>'
+    ]
+    callout(0.405, 0.22, 266, 44, 192, BLUE, "冷却液进口：32°C 去离子水流入", "流量 1.12 升/分，向下冲刷铜片水道")
+    callout(0.475, 0.61, 262, 220, 192, "#1A1A1A", "中央计算芯片：产热 504 瓦", "满载温度为 68°C（纯风冷为 89°C）")
+    callout(0.598, 0.19, 456, 40, 528, BLUE, "冷却液出口：38°C 流出（升温 6°C）", "水流吸热汇出，共带走 468 瓦热量")
+    callout(0.535, 0.46, 474, 125, 528, ACC, "微通道铜冷板：带走 468 瓦（78%）", "间距 0.2 毫米铜片贴合芯片顶盖导热", True)
+    callout(
+        0.675,
+        0.74,
+        482,
+        222,
+        528,
+        DARK,
+        "供电散热片 96 瓦 + 主板 36 瓦",
+        "其余 132 瓦（22%）由机箱风道带走",
+        False,
+        (0.48, 0.84),
+    )
+
+    return page(
+        "微通道铜冷板带走整板 78% 热量（468 瓦），满载芯片温度为 68°C",
+        "单块 600 瓦计算板卡剖面结构与散热去向，瓦（占整板总产热 %）",
+        svg_wrap(W, H, g),
+        "注：整板总产热 600 瓦（芯片 504 瓦 + 供电器件 96 瓦）= 铜冷板液冷 468 瓦（78%）+ 供电散热片 96 瓦（16%）+ 芯片传至主板 36 瓦（6%）。来源：示例数据（虚构）。",
+    )
+
+
 def main() -> None:
     if len(sys.argv) != 2:
         raise SystemExit("Usage: python3 scripts/gen_examples.py <output_dir>")
     out_dir = Path(sys.argv[1])
     out_dir.mkdir(parents=True, exist_ok=True)
+    bundled_cutout = Path(__file__).resolve().parent.parent / "references" / "assets" / "cutaway-cutout.png"
+    target_cutout = out_dir / "assets" / "cutaway-cutout.png"
+    if bundled_cutout.is_file() and bundled_cutout.resolve() != target_cutout.resolve():
+        target_cutout.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(bundled_cutout, target_cutout)
     outputs = {
         "trend-log.html": gen_trend_log(),
         "scatter-fit.html": gen_scatter_fit(),
@@ -883,6 +963,7 @@ def main() -> None:
         "bar.html": gen_bar(),
         "paired-bar.html": gen_paired_bar(),
         "relation.html": gen_relation(),
+        "cutaway.html": gen_cutaway(),
     }
     for filename, html_text in outputs.items():
         (out_dir / filename).write_text(html_text, encoding="utf-8")

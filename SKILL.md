@@ -1,6 +1,6 @@
 ---
 name: chart-style
-description: "Defines how to make every chart, data figure, or relationship diagram: settle the conclusion first, pick a continuous, discrete, or relationship form, label values directly on a light-gray panel, copy one of nine worked examples, then run a layout check and one cold-reader test. Trigger before writing chart code."
+description: "Defines how to build report visuals, charts, diagrams, and labeled cutaways: keep tables native, settle the conclusion first, pick a continuous, discrete, relationship, or physical-spatial form on a light-gray panel, copy one of ten worked examples, and pass layout and cold-reader checks. Trigger before visual or chart work."
 ---
 
 # 作图
@@ -9,10 +9,12 @@ description: "Defines how to make every chart, data figure, or relationship diag
 
 ## 一、先定结论，再画图
 
-画图前先列一张小表，每张图一行：**标题句 | 支撑它的数 | 数据可信度 | 用哪种图**。这张表能站住再动手；需求方在场且结论还没谈拢时，先给对方看这张表。
+**画前先分流**：纯文字问答、概念解释或一句话能讲清的事实出 `0` 张图；纯规格参数对比或明细清单直接写原生 Markdown / HTML 表格，**禁出表格 PNG**；完整研究报告控制在 `2～4` 张跨家族图，不堆同质图。
+
+确定要画时，先列一张小表，每张图一行：**标题句 | 支撑它的数 | 数据可信度 | 用哪种图**。这张表能站住再动手；需求方在场且结论还没谈拢时，先给对方看这张表。
 
 - **可信度分三档**：`实测` 直接画；`粗估` 标「约」和区间，底注写一句怎么估的；`站不住`（小样本硬凑、拿别的指标顶替）整张图删掉，不靠加注释保留。
-- **先分清结论是数量还是关系**：「多了多少、占几成」用数量图；「谁负责什么、先后怎么走、什么时候该分开」用关系图。关系结论不要为了凑数字硬画成柱状图，那会让配角数字盖过真正的结论。
+- **先分清结论是数量、关系还是空间构造**：「多了多少、占几成」用数量图；「谁负责什么、先后怎么走、什么时候该分开」用关系图；「实物内部怎么构造、地形或场景在空间上怎么分布」用实物与空间图。不要为了凑数字把机制或物理结构硬画成柱状图，那会让配角数字盖过真正的结论。
 - **一张图只讲一个结论**。要用「另外」才接得上的内容拆成下一张。
 - **多张图按读者的提问顺序排**（如：谁在用 → 规模多大 → 为什么留下 → 为什么离开），只读标题也能连成一段话。全套共用同一批名词、单位、时间窗和分母；同一指标在两张图里数值不同，要么统一口径，要么在图上写明差别。原因没查清就写「两套口径，差异未查明」，不编解释。
 - **写给没有背景的人**：图上不出现内部账号、表名、接口名、实验代号和未解释的缩写。行业术语换成动作或结果，如「D7 留存」写「注册 7 天后仍在用」，「因排名丢失展示」写「出价或质量不够，广告没展示出来」。
@@ -54,6 +56,8 @@ description: "Defines how to make every chart, data figure, or relationship diag
 | 两组对象在多个环节上差多少 | 离散 | **免纵轴**成对横条 + 首组条端写组名 + 右侧差值列；环节按发生顺序排 | [references/paired-bar.html](references/paired-bar.html) |
 | 哪些因素偏向甲组、哪些偏向乙组 | 离散 | 以 0 为中线的左右横条，按差值降序，零线两侧写明各代表谁，右侧列两组原始占比 | — |
 | 谁负责什么、怎么传递、何时该分开 | 关系 | 上部方框与带字箭头 + 下部**逐列对齐**的职责表 | [references/relation.html](references/relation.html) |
+| 硬件/结构内部怎么构造、各部件承担多少 | 实物与空间 | **无字透明底**实物剖面抠图 + 留白区 SVG 细引线圆点与带数直标 | [references/cutaway.html](references/cutaway.html) |
+| 地理地形或自然场景的空间分布 | 实物与空间 | 场景底图（图内仅留极短地名）+ 外层 HTML/SVG 定量标注或下部对齐表 | [references/nano-banana-3.md](references/nano-banana-3.md) |
 
 份额禁用饼图：单期构成用 100% 堆叠柱，多市场双维构成用 Mekko。
 
@@ -88,18 +92,25 @@ description: "Defines how to make every chart, data figure, or relationship diag
 - 下表每列与上方方框对齐，行写读者会问的问题：只负责什么、不能做什么、何时要再加一个、出错时会看到什么。
 - 佐证数字最多放进表格，不另配柱状图。
 
-### 4. 不要的东西
+### 4. 实物与空间家族语法（剖面 / 拆解 / 地图场景）
+
+- **实物造型归生图，文字引线归代码**：调用 `gemini-nano-banana-3` 前先读 [references/nano-banana-3.md](references/nano-banana-3.md)。硬件剖面、设备拆解、解剖截面只生成**零文字、零标尺、无地面阴影的透明底 RGBA PNG**，等比不拉伸放入 `.panel` 的 `<svg><image>`；所有引线锚点圆点、细折线、中文名称与数值一律用外层 SVG 画在四周透明留白区，**严禁在不透明光栅图像上压字**。
+- **材质配色呼应焦点色**：提示词中将核心部件设为暖铜/赭橙 `#C37648`、流体或对照部件设为钢蓝 `#4073B3`、其余外壳底座设为中性灰，使实物与焦点文字色一致；分项定量指标（如热流、功耗、重量占比）同样要前后闭合。
+- **地图与自然场景**：场景底图内最多保留极短天然地名，不生成标题栏、图例框或统计数字；密集标注与数值对比放外层留白区或下部对齐表。未配置生图工具或 `GEMINI_API_KEY` 时，自动退回纯 HTML/SVG 几何示意图。
+
+### 5. 不要的东西
 
 - 图例框：眼睛在图例与图形间来回跳，直标更快。
 - 柱、堆叠柱、瀑布、Mekko、横条上的数值轴与网格线：数值已全部直标，坐标轴纯属重复。
 - 图内主观评论句与图下解读段落：结论放标题，客观背景与口径放底注。
-- 双纵轴（同量换算单位除外）、饼图、3D、圆角、阴影与高饱和彩虹分类色。
+- 用生图模型重绘或美化连续、离散、关系三类图表（禁 `code -> image`），或把纯规格参数表截成 PNG。
+- 双纵轴（同量换算单位除外）、饼图、3D 数据图表、圆角、阴影与高饱和彩虹分类色。
 
 ## 四、范例与交付前自检
 
-动手前先读 `references/` 下与问题对应的那一份 HTML，直接复用其版式、字号与标注结构。`scripts/gen_examples.py` 可重新生成全部 9 份范例。
+动手前先读 `references/` 下与问题对应的那一份 HTML，直接复用其版式、字号与标注结构。`scripts/gen_examples.py` 可零 API 依赖重新生成全部 10 份范例。
 
-1. **脚本查版面**：`node scripts/render.mjs <图.html 或目录>`，渲染 2 倍 PNG 并检查文字重叠、越界、压线、盖住数据点、跨出柱边、方框过挤、标题折行、底注超 2 行、负号与千分位。改到全部 `ok` 再往下走；它查不出算术、措辞和颜色含义。图须沿用范例的 `.panel`、`h1`、`.note` 结构与 `#FAFAFA` 衬底。
+1. **脚本查版面**：`node scripts/render.mjs <图.html 或目录>`，渲染 2 倍 PNG 并检查文字重叠、越界、压线、盖住数据点、跨出柱边、方框过挤、标题折行、底注超 2 行、负号与千分位、图片漏载或拉伸、不透明光栅区压字、引线圆点悬空指空。改到全部 `ok` 再往下走；它查不出算术、措辞和颜色含义。图须沿用范例的 `.panel`、`h1`、`.note` 结构与 `#FAFAFA` 衬底。
 2. **逐张看 PNG，并核对数字**：分项之和等于合计，差值等于两数相减，标题里的数能在图上找到；多张图再核对同一指标是否一致。
 3. **零背景读者盲测 1 次**：把 PNG（只给图片）交给没有本次上下文的新会话或只读子代理，让它回答：
    - 用自己的话说，这张图的结论是什么？多张图连起来讲了什么？
