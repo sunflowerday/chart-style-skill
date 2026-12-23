@@ -14,7 +14,7 @@
 ## 安装
 
 ```bash
-git clone https://github.com/sunflowerday/chart-style-skill ~/.claude/skills/chart-style
+git clone https://github.com/sunflowerday/chart-style ~/.claude/skills/chart-style
 ```
 
 ## 范例预览
