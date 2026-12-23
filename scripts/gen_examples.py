@@ -1,4 +1,4 @@
-"""Regenerate all seven reference charts in references/*.html from neutral fictional data.
+"""Regenerate every reference chart in references/*.html from neutral fictional data.
 
 Usage:
     python3 scripts/gen_examples.py references
@@ -234,7 +234,7 @@ def gen_trend_log() -> str:
         fill = PANEL if hollow else col
         g.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="3.4" fill="{fill}" stroke="{col}" stroke-width="1.8"/>')
 
-    g.append(T(X(4) - 6, Y(1.75) - 8, "1.75×", 11, ACC, "end", True))
+    g.append(T(X(4) - 8, Y(1.75) - 14, "1.75×", 11, ACC, "end", True))
     g.append(T(X(10) - 8, Y(11.2) - 8, "11.2×", 11.5, ACC, "end", True))
     g.append(T(X(10) - 8, Y(3.4) - 8, "3.4×", 11, BLUE, "end"))
 
@@ -756,6 +756,118 @@ def gen_bar() -> str:
     )
 
 
+def gen_paired_bar() -> str:
+    W, H = 748, 330
+    x0, x1 = 118, 520
+    dx_col = 686
+    y0, y1 = 34, 322
+    vmax = 80.0
+    n_ref, n_ads = 400, 600
+
+    # (stage, referral count, ads count); order follows the user journey, not bar length
+    rows = [
+        ("完善资料", 288, 366),
+        ("首周下单", 164, 135),
+        ("注册 30 天内复购", 72, 57),
+        ("开通会员", 26, 24),
+        ("提交投诉", 0, 3),
+    ]
+    row_h = (y1 - y0) / len(rows)
+    bar_h = 18.0
+
+    g: list[str] = [
+        T(x0, y0 - 14, "达成率（括号内为人数）", 11.5, "#666"),
+        T(dx_col, y0 - 14, "推荐较广告，百分点", 11.5, "#666", "middle"),
+    ]
+    for i, (name, ref, ads) in enumerate(rows):
+        yc = y0 + row_h * (i + 0.5)
+        focal = i == 1
+        if i:
+            g.append(L(0, y0 + row_h * i, W, y0 + row_h * i, "#EBEBEB"))
+        g.append(T(x0 - 10, yc + 4, name, 12, "#222", "end", focal))
+        for k, (cnt, total, col, tcol, series) in enumerate(
+            [(ref, n_ref, ACC, ACC, "推荐注册"), (ads, n_ads, MID, "#555", "广告注册")]
+        ):
+            pct = cnt / total * 100
+            by = yc - bar_h - 1 + k * (bar_h + 2)
+            bw = (x1 - x0) * pct / vmax
+            if cnt:  # a true zero gets a label only, never a visible bar
+                g.append(R(x0, by, bw, bar_h, col))
+            lbl = f"{pct:.1f}%（{cnt}/{total}）" + (f"{series}" if i == 0 else "")
+            g.append(T(x0 + bw + 6, by + 13, lbl, 12, tcol, "start", k == 0))
+        diff = ref / n_ref * 100 - ads / n_ads * 100
+        g.append(T(dx_col, yc + 4, f"{'+' if diff > 0 else '−'}{abs(diff):.1f}", 13 if focal else 12, "#1A1A1A" if focal else "#444", "middle", focal))
+    g.append(L(x0, y0, x0, y1, "#555", 1.2))
+
+    return page(
+        "推荐来的新用户首周下单率 41.0%，比广告来的高 18.5 个百分点",
+        "两种来源的新用户在 5 个环节的达成率，%，2026 年 9 月注册",
+        svg_wrap(W, H, g),
+        "注：推荐注册 400 人，广告注册 600 人，每个环节都以注册人数为分母；0 人的环节不画柱。来源：示例数据（虚构）。",
+    )
+
+
+def gen_relation() -> str:
+    """Mechanism chart: boxes on top, table columns aligned to the boxes below."""
+    W, H = 748, 150
+    label_w, col_w, box_w, box_h = 100, 216, 132, 74
+    y = 34
+    cols = [
+        ("接入层", "确认是谁在申请", DARK),
+        ("编排层", "决定下一步做什么", DARK),
+        ("执行层", "唯一能动钱的一层", ACC),
+    ]
+
+    def arrow(xa: float, xb: float, yy: float, text: str, dash: str | None = None) -> None:
+        d = 1 if xb > xa else -1
+        g.append(L(xa, yy, xb - 6 * d, yy, "#666", 1.2, dash))
+        g.append(f'<polygon points="{xb:.1f},{yy:.1f} {xb - 7 * d:.1f},{yy - 4:.1f} {xb - 7 * d:.1f},{yy + 4:.1f}" fill="#666"/>')
+        g.append(T((xa + xb) / 2, yy - 7 if d > 0 else yy + 16, text, 11.5, "#444", "middle"))
+
+    g: list[str] = [
+        R(2, y, 54, box_h, PANEL, 0, 'stroke="#9A9A9A" stroke-width="1.2"'),
+        T(29, y + box_h / 2 + 4, "用户", 13, "#333", "middle", True),
+    ]
+    flows = [("申请退款", "退款进度"), ("已验身份", "处理进度"), ("退款指令", "到账结果")]
+    prev_right = 56.0
+    for i, (name, duty, col) in enumerate(cols):
+        cx = label_w + col_w * (i + 0.5)
+        bx = cx - box_w / 2
+        focal = col == ACC
+        g.append(R(bx, y, box_w, box_h, ACC if focal else PANEL, 0, f'stroke="{col}" stroke-width="1.4"'))
+        g.append(T(cx, y + 31, name, 14, "#FFF" if focal else "#1A1A1A", "middle", True))
+        g.append(T(cx, y + 52, duty, 11.5, "#FFF" if focal else "#555", "middle"))
+        arrow(prev_right + 4, bx - 4, y + 24, flows[i][0])
+        arrow(bx - 4, prev_right + 4, y + 50, flows[i][1], "4,3")
+        prev_right = bx + box_w
+
+    body = [
+        ("只负责", "登录与身份核对", "退款步骤与超时重试", "向支付渠道发起退款"),
+        ("不能做", "不判断该不该退", "不保存银行卡信息", "不自行决定退款金额"),
+        ("何时要再加一个", "新增登录方式时", "新增退款流程时", "新增支付渠道时"),
+        ("出错时用户看到", "请重新登录", "退款处理中", "退款未成功，可重试"),
+    ]
+    trs = "".join(
+        f'<tr><td class="row-hd">{r[0]}</td><td>{r[1]}</td><td>{r[2]}</td><td><strong style="color:{ACC}">{r[3]}</strong></td></tr>'
+        for r in body
+    )
+    # Centered cells keep each table column visually under its box
+    table_html = f"""
+    <table class="aligned" style="table-layout:fixed;text-align:center">
+      <colgroup><col style="width:{label_w}px"><col span="3" style="width:{col_w}px"></colgroup>
+      <thead><tr><th class="row-hd">三层分工</th><th>接入层</th><th>编排层</th><th style="color:{ACC}">执行层</th></tr></thead>
+      <tbody>{trs}</tbody>
+    </table>
+    <style>table.aligned th:not(.row-hd), table.aligned td:not(.row-hd) {{ text-align: center; }}</style>
+    """
+    return page(
+        "一笔退款经过 3 层：接入层认人，编排层定步骤，只有执行层能动钱",
+        "退款请求的传递顺序与每层职责；实线为请求，虚线为返回结果",
+        svg_wrap(W, H, g) + table_html,
+        "注：下表 3 列与上图 3 个方框逐列对齐。来源：示例系统（虚构）。",
+    )
+
+
 def main() -> None:
     if len(sys.argv) != 2:
         raise SystemExit("Usage: python3 scripts/gen_examples.py <output_dir>")
@@ -769,6 +881,8 @@ def main() -> None:
         "waterfall.html": gen_waterfall(),
         "mekko.html": gen_mekko(),
         "bar.html": gen_bar(),
+        "paired-bar.html": gen_paired_bar(),
+        "relation.html": gen_relation(),
     }
     for filename, html_text in outputs.items():
         (out_dir / filename).write_text(html_text, encoding="utf-8")
