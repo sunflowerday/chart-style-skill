@@ -1,6 +1,6 @@
 ---
 name: chart-style
-description: "Defines how to make every chart, plot, data figure, or relationship diagram: settle the conclusion before drawing, light-gray panel with serif titles and sans-serif numbers, log/event/band grammar for continuous series, axis-free totals and difference arrows for discrete bars, aligned boxes and tables for mechanisms, nine worked examples, a scripted layout check, and a cold-reader test. Trigger before writing chart code."
+description: "Defines how to make every chart, data figure, or relationship diagram: settle the conclusion first, pick a continuous, discrete, or relationship form, label values directly on a light-gray panel, copy one of nine worked examples, then run a layout check and one cold-reader test. Trigger before writing chart code."
 ---
 
 # 作图
